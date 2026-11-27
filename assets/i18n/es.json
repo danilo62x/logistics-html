@@ -1,0 +1,347 @@
+{
+  "brand": "TransLog",
+  "common": {
+    "search": "Buscar",
+    "noResults": "No se encontraron resultados",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "showing": "Mostrando {{from}}–{{to}} de {{total}}",
+    "viewAll": "Ver todos",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "theme": "Tema"
+  },
+  "nav": {
+    "track": "Rastrear",
+    "services": "Servicios",
+    "quote": "Cotización",
+    "about": "Acerca de",
+    "contact": "Contacto",
+    "login": "Entrar",
+    "getQuote": "Solicitar cotización",
+    "dashboard": "Panel"
+  },
+  "appNav": {
+    "main": "Principal",
+    "operation": "Operación",
+    "system": "Sistema",
+    "dashboard": "Panel",
+    "liveMap": "Mapa en vivo",
+    "shipments": "Pedidos",
+    "routes": "Rutas",
+    "drivers": "Conductores y Flota",
+    "settings": "Configuración",
+    "collapse": "Contraer menú",
+    "logout": "Salir",
+    "searchPlaceholder": "Buscar código, conductor...",
+    "notifications": "Notificaciones",
+    "proTitle": "Operación en tiempo real",
+    "proDesc": "Sigue la flota en el mapa",
+    "viewMap": "Abrir mapa en vivo"
+  },
+  "notifications": {
+    "delivered": "Pedido {{name}} entregado",
+    "routeStarted": "Ruta {{name}} iniciada",
+    "late": "Pedido {{name}} con retraso"
+  },
+  "service": {
+    "expresso": "Exprés",
+    "economico": "Económico",
+    "carga": "Carga"
+  },
+  "shipmentStatus": {
+    "criado": "Creado",
+    "coletado": "Recogido",
+    "em_transito": "En tránsito",
+    "saiu_entrega": "En reparto",
+    "entregue": "Entregado",
+    "falha": "Entrega fallida"
+  },
+  "routeStatus": {
+    "planejada": "Planificada",
+    "em_andamento": "En curso",
+    "concluida": "Completada"
+  },
+  "driverStatus": {
+    "disponivel": "Disponible",
+    "em_rota": "En ruta",
+    "folga": "Descanso"
+  },
+  "vehicleStatus": {
+    "ativo": "Activo",
+    "manutencao": "Mantenimiento",
+    "inativo": "Inactivo"
+  },
+  "vehicleType": {
+    "van": "Furgoneta",
+    "truck": "Camión",
+    "moto": "Moto",
+    "carreta": "Tráiler"
+  },
+  "landing": {
+    "badge": "Logística inteligente",
+    "heroTitle": "Entregas rápidas, rastreables y a tiempo",
+    "heroSubtitle": "Gestiona pedidos, rutas y flota en una sola plataforma. Rastrea cada entrega en tiempo real, del centro de distribución a la puerta del cliente.",
+    "trackPlaceholder": "Ingresa el código de rastreo",
+    "trackCta": "Rastrear",
+    "trackHint": "Ej.: LG2026BR0001",
+    "servicesTitle": "Soluciones para cada tipo de entrega",
+    "servicesSubtitle": "Del envío exprés al transporte de carga pesada, tenemos la opción adecuada.",
+    "serviceDesc": {
+      "expresso": "Entrega el mismo día o en 24h, con prioridad total y rastreo en tiempo real.",
+      "economico": "La opción más económica para envíos sin urgencia, con plazo programado.",
+      "carga": "Transporte dedicado de carga pesada y voluminosa, con seguro incluido."
+    },
+    "stats": {
+      "onTime": "Entregas a tiempo",
+      "deliveries": "Entregas/año",
+      "cities": "Ciudades atendidas",
+      "vehicles": "Vehículos en flota"
+    },
+    "ctaTitle": "¿Listo para enviar?",
+    "ctaSubtitle": "Solicita una cotización en segundos y encuentra la mejor opción para tu envío.",
+    "footer": {
+      "tagline": "Transportista y plataforma logística para entregas rastreables en todo el país.",
+      "rights": "Todos los derechos reservados.",
+      "privacy": "Privacidad",
+      "docs": "Documentación",
+      "help": "Ayuda"
+    }
+  },
+  "track": {
+    "title": "Rastrear pedido",
+    "subtitle": "Sigue tu entrega en tiempo real con el código de rastreo.",
+    "placeholder": "Ingresa el código de rastreo (ej.: LG2026BR0001)",
+    "cta": "Rastrear",
+    "code": "Código de rastreo",
+    "notFoundTitle": "Código no encontrado",
+    "notFoundDesc": "Verifica el código e inténtalo de nuevo. Prueba, por ejemplo, LG2026BR0001."
+  },
+  "services": {
+    "title": "Nuestros servicios",
+    "subtitle": "Elige la opción ideal para tu envío.",
+    "features": {
+      "sameDay": "Entrega el mismo día",
+      "priority": "Prioridad en la preparación",
+      "tracking": "Rastreo en tiempo real",
+      "lowCost": "Menor costo por kg",
+      "scheduled": "Plazo programado",
+      "heavy": "Carga pesada y voluminosa",
+      "dedicated": "Vehículo dedicado",
+      "insurance": "Seguro incluido"
+    }
+  },
+  "quote": {
+    "title": "Solicitar cotización",
+    "subtitle": "Calcula una estimación de flete en segundos.",
+    "origin": "Origen",
+    "destination": "Destino",
+    "weight": "Peso (kg)",
+    "service": "Servicio",
+    "cta": "Calcular estimación",
+    "estimateLabel": "Flete estimado",
+    "deliveryDays": "Entrega en hasta {{count}} día(s) hábil(es)",
+    "disclaimer": "Valores estimados con fines de demostración.",
+    "empty": "Completa los datos para ver la estimación de flete."
+  },
+  "about": {
+    "title": "Acerca de TransLog",
+    "lead": "Más de una década conectando empresas y personas con entregas confiables, rápidas y rastreables en todo el país.",
+    "stats": {
+      "founded": "Fundada en",
+      "fleet": "Vehículos",
+      "cities": "Ciudades",
+      "team": "Colaboradores"
+    },
+    "values": {
+      "reliability": { "title": "Confiabilidad", "desc": "98,4% de las entregas completadas en el plazo acordado." },
+      "speed": { "title": "Velocidad", "desc": "Opciones exprés con entrega el mismo día." },
+      "coverage": { "title": "Cobertura", "desc": "Más de 1.200 ciudades atendidas en todas las regiones." },
+      "tech": { "title": "Tecnología", "desc": "Rastreo en tiempo real y ruteo inteligente." }
+    }
+  },
+  "contact": {
+    "title": "Contáctanos",
+    "subtitle": "Nuestro equipo está listo para ayudar con tu operación.",
+    "sent": "¡Mensaje enviado con éxito!",
+    "channels": {
+      "phone": "Teléfono",
+      "email": "Correo",
+      "address": "Dirección"
+    },
+    "form": {
+      "name": "Nombre",
+      "email": "Correo",
+      "message": "Mensaje",
+      "submit": "Enviar mensaje"
+    }
+  },
+  "auth": {
+    "loginTitle": "Bienvenido de nuevo",
+    "loginSubtitle": "Accede al panel de operación de tu transportadora.",
+    "registerTitle": "Crear cuenta",
+    "registerSubtitle": "Comienza a gestionar tus entregas hoy mismo.",
+    "email": "Correo",
+    "password": "Contraseña",
+    "name": "Nombre completo",
+    "remember": "Recordarme",
+    "forgot": "¿Olvidaste la contraseña?",
+    "loginCta": "Entrar",
+    "registerCta": "Crear cuenta",
+    "loggingIn": "Entrando...",
+    "registering": "Creando cuenta...",
+    "loginError": "Ingresa un correo y contraseña válidos.",
+    "loginSuccess": "¡Sesión iniciada con éxito!",
+    "registerSuccess": "¡Cuenta creada con éxito!",
+    "noAccount": "¿No tienes una cuenta?",
+    "haveAccount": "¿Ya tienes una cuenta?",
+    "demoTitle": "Cuenta demo",
+    "demoHint": "Cualquier correo y contraseña funcionan en esta demo."
+  },
+  "dashboard": {
+    "title": "Panel",
+    "welcome": "Hola, {{name}} — aquí está el resumen de la operación de hoy.",
+    "kpis": {
+      "deliveriesToday": "Entregas hoy",
+      "inRoute": "En ruta",
+      "late": "Atrasadas",
+      "onTime": "SLA a tiempo"
+    },
+    "deliveryTrend": "Entregas por período",
+    "byStatus": "Pedidos por estado",
+    "byRegion": "Volumen por región",
+    "shipments": "Pedidos",
+    "recentDeliveries": "Entregas recientes",
+    "activeRoutes": "Rutas en curso",
+    "legend": {
+      "delivered": "Entregados",
+      "dispatched": "Despachados"
+    }
+  },
+  "shipments": {
+    "title": "Pedidos / Envíos",
+    "subtitle": "Sigue y actualiza el estado de todos los envíos.",
+    "searchPlaceholder": "Buscar por código, destino o cliente...",
+    "etaLabel": "Previsión",
+    "late": "Atrasado",
+    "timeline": "Historial de eventos",
+    "advanceTo": "Avanzar a: {{status}}",
+    "statusUpdated": "Estado actualizado a {{status}}",
+    "emptyTitle": "No se encontraron pedidos",
+    "emptyDesc": "Ajusta los filtros para ver más resultados.",
+    "filters": {
+      "allStatuses": "Todos los estados",
+      "allServices": "Todos los servicios",
+      "allRegions": "Todas las regiones",
+      "allPeriods": "Todo el período",
+      "last7": "Últimos 7 días",
+      "last30": "Últimos 30 días",
+      "last90": "Últimos 90 días",
+      "clear": "Limpiar"
+    },
+    "columns": {
+      "code": "Código",
+      "route": "Trayecto",
+      "service": "Servicio",
+      "weight": "Peso",
+      "status": "Estado",
+      "eta": "Previsión",
+      "destination": "Destino"
+    },
+    "fields": {
+      "origin": "Origen",
+      "destination": "Destino",
+      "recipient": "Destinatario",
+      "address": "Dirección",
+      "weight": "Peso",
+      "volumes": "Bultos",
+      "freight": "Flete",
+      "created": "Creado el"
+    }
+  },
+  "routes": {
+    "title": "Rutas",
+    "subtitle": "Planifica y sigue las rutas de entrega de la flota.",
+    "create": "Nueva ruta",
+    "createDesc": "Selecciona conductor, vehículo y cantidad de paradas.",
+    "created": "¡Ruta {{code}} creada con éxito!",
+    "started": "Ruta iniciada.",
+    "completed": "Ruta completada.",
+    "start": "Iniciar ruta",
+    "complete": "Completar ruta",
+    "progress": "Progreso",
+    "stops": "paradas",
+    "stopsTitle": "Paradas de la ruta",
+    "noStops": "No hay paradas en esta ruta.",
+    "selectPrompt": "Selecciona una ruta para ver los detalles.",
+    "stopsCount": "{{count}} paradas",
+    "driver": "Conductor",
+    "vehicle": "Vehículo",
+    "stopsField": "Número de paradas"
+  },
+  "liveMap": {
+    "title": "Mapa en vivo",
+    "subtitle": "Posición en tiempo real de los vehículos y entregas en ruta.",
+    "allStatuses": "Todos los estados",
+    "activeList": "Entregas activas",
+    "vehiclesShown": "{{count}} vehículo(s) en movimiento",
+    "details": "Ver detalles",
+    "empty": "Ningún vehículo en movimiento por ahora."
+  },
+  "drivers": {
+    "title": "Conductores y Flota",
+    "subtitle": "Gestiona el equipo de entregas y la flota de vehículos.",
+    "tabDrivers": "Conductores",
+    "tabFleet": "Flota",
+    "deliveries": "{{count}} entregas"
+  },
+  "vehicles": {
+    "columns": {
+      "plate": "Vehículo",
+      "type": "Tipo",
+      "capacity": "Capacidad",
+      "km": "Odómetro",
+      "fuel": "Combustible",
+      "status": "Estado"
+    }
+  },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Gestiona perfil, zonas de operación y notificaciones.",
+    "save": "Guardar cambios",
+    "saved": "¡Configuración guardada!",
+    "tabs": {
+      "profile": "Perfil",
+      "operation": "Operación",
+      "notifications": "Notificaciones"
+    },
+    "profile": {
+      "name": "Nombre",
+      "email": "Correo",
+      "company": "Empresa"
+    },
+    "operation": {
+      "zonesTitle": "Zonas de atención",
+      "zonesDesc": "Activa las regiones donde tu operación realiza entregas."
+    },
+    "notifications": {
+      "delivered": { "title": "Entrega completada", "desc": "Avisar cuando un pedido sea entregado." },
+      "late": { "title": "Retrasos", "desc": "Alertar sobre entregas que superaron el plazo." },
+      "routeStart": { "title": "Inicio de ruta", "desc": "Notificar cuando se inicie una ruta." },
+      "maintenance": { "title": "Mantenimiento de flota", "desc": "Recordar revisiones y mantenimientos de vehículos." }
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "desc": "La dirección que buscas no existe o fue movida.",
+    "home": "Ir al inicio",
+    "dashboard": "Ir al panel"
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "desc": "Usamos cookies para mejorar tu experiencia.",
+    "policy": "Política de privacidad",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  }
+}

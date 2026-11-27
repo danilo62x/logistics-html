@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Logística — Frota &amp; Entregas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/lg.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let tabIndex = 0;
+    let TABS = [];
+    const ZONES = ['Sudeste', 'Sul', 'Nordeste', 'Centro-Oeste', 'Norte'];
+    const zoneState = { Sudeste: true, Sul: true, Nordeste: true, 'Centro-Oeste': false, Norte: false };
+    const NOTIF_KEYS = ['delivered', 'late', 'routeStart', 'maintenance'];
+    const notifState = { delivered: true, late: true, routeStart: false, maintenance: true };
+
+    function profileTab() {
+      const t = UI.t, icon = UI.icon;
+      const user = Auth.getUser() || {};
+      const inputClass = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body focus-ring';
+      return '<div class="surface-card max-w-xl space-y-4 rounded-2xl border p-6">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.profile.name') + '</label><input data-pf-name value="' + (user.name || '') + '" class="' + inputClass + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.profile.email') + '</label><input data-pf-email type="email" value="' + (user.email || '') + '" class="' + inputClass + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.profile.company') + '</label><input data-pf-company value="' + (user.company || '') + '" class="' + inputClass + '"/></div>' +
+        '<button type="button" data-pf-save class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('check', { size: 16 }) + ' ' + t('settings.save') + '</button></div>';
+    }
+    function operationTab() {
+      const t = UI.t, icon = UI.icon;
+      const rows = ZONES.map((z) =>
+        '<li class="flex items-center justify-between py-3"><span class="flex items-center gap-2 text-sm text-body">' + icon('map-pin', { size: 16, className: 'text-muted' }) + ' ' + z + '</span>' + UI.switchToggle(zoneState[z], 'data-zone="' + z + '"') + '</li>'
+      ).join('');
+      return '<div class="surface-card max-w-xl rounded-2xl border p-6"><h3 class="text-sm font-semibold text-heading">' + t('settings.operation.zonesTitle') + '</h3><p class="mt-1 text-xs text-muted">' + t('settings.operation.zonesDesc') + '</p><ul class="mt-4 divide-y divide-themed">' + rows + '</ul></div>';
+    }
+    function notificationsTab() {
+      const t = UI.t;
+      const rows = NOTIF_KEYS.map((k) =>
+        '<li class="flex items-center justify-between py-3"><div><p class="text-sm font-medium text-heading">' + t('settings.notifications.' + k + '.title') + '</p><p class="text-xs text-muted">' + t('settings.notifications.' + k + '.desc') + '</p></div>' + UI.switchToggle(notifState[k], 'data-notif="' + k + '"') + '</li>'
+      ).join('');
+      return '<div class="surface-card max-w-xl rounded-2xl border p-6"><ul class="divide-y divide-themed">' + rows + '</ul></div>';
+    }
+
+    function buildTabs() {
+      const t = UI.t;
+      TABS = [
+        { label: t('settings.tabs.profile'), icon: 'user', content: profileTab() },
+        { label: t('settings.tabs.operation'), icon: 'route', content: operationTab() },
+        { label: t('settings.tabs.notifications'), icon: 'bell', content: notificationsTab() },
+      ];
+    }
+
+    function bindTab() {
+      const t = UI.t;
+      const save = document.querySelector('[data-pf-save]');
+      if (save) save.addEventListener('click', function () {
+        Auth.updateProfile({
+          name: document.querySelector('[data-pf-name]').value,
+          email: document.querySelector('[data-pf-email]').value,
+          company: document.querySelector('[data-pf-company]').value,
+        });
+        UI.notify(t('settings.saved'), 'success');
+      });
+      document.querySelectorAll('[data-zone]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const z = btn.getAttribute('data-zone');
+          zoneState[z] = !zoneState[z];
+          rebuildTabPanel();
+        });
+      });
+      document.querySelectorAll('[data-notif]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const k = btn.getAttribute('data-notif');
+          notifState[k] = !notifState[k];
+          rebuildTabPanel();
+        });
+      });
+    }
+
+    function rebuildTabPanel() {
+      buildTabs();
+      const panel = document.querySelector('[data-tab-panel]');
+      if (panel) panel.innerHTML = TABS[tabIndex].content;
+      bindTab();
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      buildTabs();
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('settings.title'),
+          subtitle: t('settings.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('settings.title') }],
+        }) +
+        UI.tabs(TABS, tabIndex);
+      bindTab();
+    };
+
+    window.onTabChange = function (idx, wrap) {
+      tabIndex = idx;
+      const heads = wrap.querySelectorAll('[data-tab]');
+      heads.forEach((h, i) => {
+        const active = i === idx;
+        h.className = '-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition ' +
+          (active ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent text-muted hover:border-gray-300 hover:text-body dark:hover:border-gray-700');
+      });
+      wrap.querySelector('[data-tab-panel]').innerHTML = TABS[idx].content;
+      bindTab();
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

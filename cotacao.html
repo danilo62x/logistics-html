@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Logística — Frota &amp; Entregas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/lg.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let estimate = null;
+    const form = { origin: '', destination: '', weight: '5', service: 'expresso' };
+    const BASE = {
+      expresso: { base: 35, perKg: 4.2, days: 1 },
+      economico: { base: 18, perKg: 1.8, days: 5 },
+      carga: { base: 120, perKg: 0.9, days: 4 },
+    };
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const inputClass = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body focus-ring';
+
+      const estimatePanel = estimate
+        ? '<div class="surface-card flex h-full flex-col justify-center rounded-2xl border border-brand-200 p-6 text-center shadow-theme-sm dark:border-brand-500/30"><p class="text-sm text-muted">' + t('quote.estimateLabel') + '</p>' +
+          '<p class="mt-2 text-title-sm font-bold text-brand-600 dark:text-brand-400">' + UI.fmtCurrency(estimate.freight) + '</p>' +
+          '<p class="mt-2 inline-flex items-center justify-center gap-1.5 text-sm text-muted">' + icon('clock', { size: 15 }) + ' ' + t('quote.deliveryDays', { count: estimate.days }) + '</p>' +
+          '<p class="mt-4 text-xs text-muted">' + t('quote.disclaimer') + '</p></div>'
+        : '<div class="surface-card flex h-full flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center">' + icon('package', { size: 32, className: 'text-gray-300 dark:text-gray-600' }) + '<p class="mt-3 text-sm text-muted">' + t('quote.empty') + '</p></div>';
+
+      document.getElementById('tx-main').innerHTML =
+        '<div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8"><div class="text-center"><h1 class="text-title-sm font-bold text-heading">' + t('quote.title') + '</h1><p class="mt-3 text-muted">' + t('quote.subtitle') + '</p></div>' +
+        '<div class="mt-10 grid gap-6 md:grid-cols-5"><form data-quote-form class="surface-card space-y-4 rounded-2xl border p-6 shadow-theme-sm md:col-span-3">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('quote.origin') + '</label><input name="origin" value="' + form.origin + '" required placeholder="São Paulo, SP" class="' + inputClass + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('quote.destination') + '</label><input name="destination" value="' + form.destination + '" required placeholder="Recife, PE" class="' + inputClass + '"/></div>' +
+        '<div class="grid grid-cols-2 gap-4"><div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('quote.weight') + '</label><input name="weight" value="' + form.weight + '" type="number" min="0.1" step="0.1" class="' + inputClass + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('quote.service') + '</label><select name="service" class="' + inputClass + '">' +
+        ['expresso', 'economico', 'carga'].map((s) => '<option value="' + s + '" ' + (form.service === s ? 'selected' : '') + '>' + t('service.' + s) + '</option>').join('') + '</select></div></div>' +
+        '<button type="submit" class="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('gauge', { size: 16 }) + ' ' + t('quote.cta') + '</button></form>' +
+        '<div class="md:col-span-2">' + estimatePanel + '</div></div></div>';
+
+      const f = document.querySelector('[data-quote-form]');
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        form.origin = f.origin.value;
+        form.destination = f.destination.value;
+        form.weight = f.weight.value;
+        form.service = f.service.value;
+        const w = Math.max(0.1, parseFloat(form.weight) || 0);
+        const cfg = BASE[form.service];
+        const distFactor = 1 + ((form.origin.length + form.destination.length) % 7) * 0.12;
+        const freight = Math.round((cfg.base + w * cfg.perKg) * distFactor);
+        estimate = { freight: freight, days: cfg.days, service: form.service };
+        window.renderPage();
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

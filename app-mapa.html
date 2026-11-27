@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Logística — Frota &amp; Entregas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/lg.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const LIVE_STATUSES = ['em_transito', 'saiu_entrega'];
+    const STATUS_COLOR = { em_transito: 'brand', saiu_entrega: 'warning' };
+    let statusFilter = 'all';
+    let selectedId = null;
+
+    function liveShipments() {
+      const st = LG.get();
+      return st.shipments.filter((s) => LIVE_STATUSES.includes(s.status) && s.currentCoord && (statusFilter === 'all' || s.status === statusFilter));
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const live = liveShipments();
+
+      const map = UI.mapPanel({
+        id: 'live-map',
+        height: 560,
+        current: null,
+        pins: live.map((s) => ({ coord: s.currentCoord, kind: 'vehicle', color: STATUS_COLOR[s.status] || 'brand', label: s.code, selected: s.id === selectedId, data: s.id })),
+      });
+
+      const listItems = live.length
+        ? live.map((s) =>
+            '<li><button type="button" data-select="' + s.id + '" class="flex w-full flex-col gap-1.5 px-4 py-3 text-left transition hover:bg-gray-50 dark:hover:bg-white/5 ' + (s.id === selectedId ? 'bg-brand-50/60 dark:bg-brand-500/10' : '') + '">' +
+            '<div class="flex items-center justify-between gap-2"><span class="text-sm font-semibold text-brand-600 dark:text-brand-400">' + s.code + '</span>' + UI.statusPill(s.status) + '</div>' +
+            '<p class="flex items-center gap-1.5 text-xs text-muted">' + icon('navigation', { size: 12 }) + ' ' + s.destination.city + '</p>' +
+            UI.etaBadge(s.eta, s.status) +
+            '<span data-detail="' + s.id + '" class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">' + t('liveMap.details') + ' ' + icon('chevron-right', { size: 12 }) + '</span>' +
+            '</button></li>'
+          ).join('')
+        : '<li class="px-4 py-10 text-center text-sm text-muted">' + t('liveMap.empty') + '</li>';
+
+      const filterSel =
+        '<select data-status-filter class="h-10 rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring"><option value="all">' + t('liveMap.allStatuses') + '</option>' +
+        LIVE_STATUSES.map((s) => '<option value="' + s + '" ' + (statusFilter === s ? 'selected' : '') + '>' + t('shipmentStatus.' + s) + '</option>').join('') + '</select>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('liveMap.title'),
+          subtitle: t('liveMap.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('liveMap.title') }],
+          action: filterSel,
+        }) +
+        '<div class="grid gap-5 lg:grid-cols-3"><div class="lg:col-span-2">' + map +
+        '<div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted">' +
+        '<span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full bg-brand-500"></span> ' + t('shipmentStatus.em_transito') + '</span>' +
+        '<span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full bg-warning-500"></span> ' + t('shipmentStatus.saiu_entrega') + '</span>' +
+        '<span>' + t('liveMap.vehiclesShown', { count: live.length }) + '</span></div></div>' +
+        '<div class="surface-card flex max-h-[600px] flex-col overflow-hidden rounded-2xl border"><div class="border-b border-themed px-4 py-3"><h3 class="text-sm font-semibold text-heading">' + t('liveMap.activeList') + '</h3></div>' +
+        '<ul class="flex-1 divide-y divide-themed overflow-y-auto">' + listItems + '</ul></div></div>' +
+        UI.drawer('map-drawer', {});
+
+      document.querySelector('[data-status-filter]').addEventListener('change', function () {
+        statusFilter = this.value;
+        selectedId = null;
+        window.renderPage();
+      });
+      document.querySelectorAll('[data-select]').forEach((btn) => {
+        btn.addEventListener('click', function (e) {
+          if (e.target.closest('[data-detail]')) { openDetail(Number(e.target.closest('[data-detail]').getAttribute('data-detail'))); return; }
+          selectedId = Number(btn.getAttribute('data-select'));
+          window.renderPage();
+        });
+      });
+    };
+
+    // Map pin click -> select.
+    window.onMapPin = function (id) { selectedId = id; window.renderPage(); };
+
+    function openDetail(id) {
+      const t = UI.t;
+      const s = LG.get().shipments.find((x) => x.id === id);
+      if (!s) return;
+      const map = UI.mapPanel({
+        height: 200,
+        path: [s.origin.coord, s.destination.coord],
+        pins: [
+          { coord: s.origin.coord, kind: 'origin', color: 'gray', label: s.origin.city },
+          { coord: s.destination.coord, kind: 'destination', color: 'success', label: s.destination.city },
+        ],
+        current: s.currentCoord || null,
+      });
+      const field = (label, value) => '<div><p class="text-xs text-muted">' + label + '</p><p class="text-sm font-medium text-heading">' + value + '</p></div>';
+      const body =
+        '<div class="space-y-5"><div class="flex flex-wrap items-center gap-2">' + UI.statusPill(s.status) + UI.serviceBadge(s.service) + UI.etaBadge(s.eta, s.status) + '</div>' + map +
+        '<div class="grid grid-cols-2 gap-4">' + field(t('shipments.fields.origin'), s.origin.city) + field(t('shipments.fields.destination'), s.destination.city) + field(t('shipments.fields.recipient'), s.destination.name) + field(t('shipments.fields.weight'), UI.fmtWeight(s.weight)) + '</div>' +
+        '<div><h4 class="mb-3 text-sm font-semibold text-heading">' + t('shipments.timeline') + '</h4>' + UI.trackingTimeline(s.events) + '</div></div>';
+      const drawer = document.getElementById('map-drawer');
+      drawer.querySelector('[data-drawer-body]').innerHTML = body;
+      const header = drawer.querySelector('h2');
+      if (header) header.textContent = s.code;
+      UI.openDrawer('map-drawer');
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

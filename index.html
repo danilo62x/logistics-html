@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Logística — Frota &amp; Entregas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/lg.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, H = Data.HUBS;
+
+      const SERVICE_KEYS = ['expresso', 'economico', 'carga'];
+      const SERVICE_ICON = { expresso: 'zap', economico: 'package', carga: 'box' };
+      const STATS = [
+        { value: '98.4%', key: 'onTime' },
+        { value: '2.1M', key: 'deliveries' },
+        { value: '1.2k', key: 'cities' },
+        { value: '380', key: 'vehicles' },
+      ];
+
+      const heroMap = UI.mapPanel({
+        height: 400,
+        className: 'shadow-theme-lg',
+        path: [H.saoPaulo, H.brasilia, H.salvador],
+        pins: [
+          { coord: H.saoPaulo, kind: 'origin', color: 'brand', label: H.saoPaulo.label },
+          { coord: H.brasilia, kind: 'stop', color: 'gray', seq: 2 },
+          { coord: H.salvador, kind: 'destination', color: 'success', label: H.salvador.label },
+        ],
+        current: { x: 53, y: 50, label: '' },
+      });
+
+      const hero =
+        '<section class="relative overflow-hidden"><div class="absolute inset-0 -z-10 bg-gradient-to-br from-brand-50 via-white to-white dark:from-gray-900 dark:via-gray-dark dark:to-gray-900"></div>' +
+        '<div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">' +
+        '<div><span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">' + icon('truck', { size: 14 }) + ' ' + t('landing.badge') + '</span>' +
+        '<h1 class="mt-5 text-title-md font-bold leading-tight text-heading sm:text-title-lg">' + t('landing.heroTitle') + '</h1>' +
+        '<p class="mt-5 max-w-lg text-base text-muted">' + t('landing.heroSubtitle') + '</p>' +
+        '<form data-track-form class="mt-8 flex max-w-md flex-col gap-3 sm:flex-row"><div class="relative flex-1"><span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">' + icon('search', { size: 18 }) + '</span>' +
+        '<input name="code" value="' + (LG.Track.getDraft() || '') + '" placeholder="' + t('landing.trackPlaceholder') + '" class="h-12 w-full rounded-xl border border-themed bg-card-bg pl-11 pr-3 text-sm text-body shadow-theme-xs surface-card focus-ring"/></div>' +
+        '<button type="submit" class="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('map-pin', { size: 16 }) + ' ' + t('landing.trackCta') + '</button></form>' +
+        '<p class="mt-2 text-xs text-muted">' + t('landing.trackHint') + '</p>' +
+        '<div class="mt-8 flex flex-wrap gap-3"><a href="cotacao.html" class="flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('nav.getQuote') + ' ' + icon('arrow-right', { size: 16 }) + '</a>' +
+        '<a href="servicos.html" class="flex h-11 items-center rounded-lg border border-themed px-5 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('nav.services') + '</a></div></div>' +
+        '<div class="relative">' + heroMap + '</div></div></section>';
+
+      const statCards = STATS.map((s) =>
+        '<div class="text-center"><p class="text-title-sm font-bold text-brand-600 dark:text-brand-400">' + s.value + '</p><p class="mt-1 text-sm text-muted">' + t('landing.stats.' + s.key) + '</p></div>'
+      ).join('');
+      const stats = '<section class="border-y border-themed surface-card"><div class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-8">' + statCards + '</div></section>';
+
+      const serviceCards = SERVICE_KEYS.map((key) =>
+        '<div class="surface-card rounded-2xl border p-6 shadow-theme-sm"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(SERVICE_ICON[key], { size: 24 }) + '</span>' +
+        '<h3 class="mt-4 text-lg font-semibold text-heading">' + t('service.' + key) + '</h3><p class="mt-2 text-sm text-muted">' + t('landing.serviceDesc.' + key) + '</p></div>'
+      ).join('');
+      const services = '<section id="features" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"><div class="mx-auto max-w-2xl text-center"><h2 class="text-title-sm font-bold text-heading">' + t('landing.servicesTitle') + '</h2><p class="mt-3 text-muted">' + t('landing.servicesSubtitle') + '</p></div><div class="mt-10 grid gap-6 md:grid-cols-3">' + serviceCards + '</div></section>';
+
+      const cta =
+        '<section class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8"><div class="overflow-hidden rounded-3xl bg-brand-500 px-8 py-14 text-center text-white shadow-theme-lg"><h2 class="text-title-sm font-bold">' + t('landing.ctaTitle') + '</h2><p class="mx-auto mt-3 max-w-xl text-brand-50">' + t('landing.ctaSubtitle') + '</p>' +
+        '<a href="cotacao.html" class="mt-7 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-7 text-sm font-semibold text-brand-600 transition hover:bg-brand-50">' + t('nav.getQuote') + ' ' + icon('arrow-right', { size: 16 }) + '</a></div></section>';
+
+      document.getElementById('tx-main').innerHTML = hero + stats + services + cta;
+
+      const form = document.querySelector('[data-track-form]');
+      if (form) form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const code = form.code.value.trim();
+        if (!code) return;
+        LG.Track.setDraft(code);
+        window.location.href = 'rastrear.html?code=' + encodeURIComponent(code);
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

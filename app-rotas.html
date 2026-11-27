@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Logística — Frota &amp; Entregas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/lg.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let selectedRouteId = null;
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const st = LG.get();
+      if (selectedRouteId == null && st.routes[0]) selectedRouteId = st.routes[0].id;
+      const route = st.routes.find((r) => r.id === selectedRouteId) || st.routes[0] || null;
+
+      const list = st.routes.map((r) => UI.routeCard(r, route && r.id === route.id)).join('');
+
+      let detail;
+      if (route) {
+        const map = UI.mapPanel({
+          height: 300,
+          path: route.stops.map((s) => s.coord),
+          current: route.currentCoord || null,
+          pins: Query.routeStops(route, st.shipments).map((stop) => ({
+            coord: stop.coord,
+            seq: stop.seq,
+            color: stop.done ? 'success' : 'brand',
+            label: stop.shipment && stop.shipment.destination.name,
+            data: stop.shipment ? stop.shipment.id : null,
+          })),
+        });
+        let actions = '';
+        if (route.status === 'planejada') actions = '<button type="button" data-start class="flex h-9 items-center gap-1.5 rounded-lg bg-brand-500 px-3 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('truck', { size: 15 }) + ' ' + t('routes.start') + '</button>';
+        else if (route.status === 'em_andamento') actions = '<button type="button" data-complete class="flex h-9 items-center gap-1.5 rounded-lg bg-success-500 px-3 text-sm font-medium text-white transition hover:bg-success-600">' + icon('check', { size: 15 }) + ' ' + t('routes.complete') + '</button>';
+
+        detail =
+          '<div class="space-y-5"><div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-lg font-bold text-heading">' + route.code + '</h3>' +
+          '<p class="text-sm text-muted">' + Query.driverName(st.drivers, route.driverId) + ' · ' + Query.vehiclePlate(st.vehicles, route.vehicleId) + '</p></div>' + UI.routeStatusPill(route.status) + '</div>' +
+          '<div class="mt-4 flex flex-wrap gap-4 text-sm text-muted">' +
+          '<span class="inline-flex items-center gap-1.5">' + icon('route', { size: 15 }) + ' ' + UI.fmtKm(route.distanceKm) + '</span>' +
+          '<span class="inline-flex items-center gap-1.5">' + icon('clock', { size: 15 }) + ' ' + UI.fmtDuration(route.durationMin) + '</span>' +
+          '<span class="inline-flex items-center gap-1.5">' + icon('map-pin', { size: 15 }) + ' ' + t('routes.stopsCount', { count: route.stops.length }) + '</span></div>' +
+          (actions ? '<div class="mt-4 flex gap-2">' + actions + '</div>' : '') + '</div>' +
+          map +
+          '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><h4 class="mb-4 text-sm font-semibold text-heading">' + t('routes.stopsTitle') + '</h4>' + UI.stopList(route) + '</div></div>';
+      } else {
+        detail = '<p class="text-muted">' + t('routes.selectPrompt') + '</p>';
+      }
+
+      const driverOpts = st.drivers.map((d) => '<option value="' + d.id + '">' + d.name + '</option>').join('');
+      const vehicleOpts = st.vehicles.map((v) => '<option value="' + v.id + '">' + v.plate + ' — ' + v.model + '</option>').join('');
+      const modalBody =
+        '<div class="space-y-4">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('routes.driver') + '</label><select data-form-driver class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring">' + driverOpts + '</select></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('routes.vehicle') + '</label><select data-form-vehicle class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring">' + vehicleOpts + '</select></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('routes.stopsField') + '</label><input data-form-count type="number" min="1" max="8" value="3" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring"/></div>' +
+        '</div>';
+      const modalFooter =
+        '<button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="button" data-create-route class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">' + t('routes.create') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('routes.title'),
+          subtitle: t('routes.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('routes.title') }],
+          action: '<button type="button" data-open-create class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + ' ' + t('routes.create') + '</button>',
+        }) +
+        '<div class="grid gap-5 lg:grid-cols-5"><div class="space-y-3 lg:col-span-2">' + list + '</div><div class="lg:col-span-3">' + detail + '</div></div>' +
+        UI.modal('create-route-modal', { title: t('routes.create'), subtitle: t('routes.createDesc'), body: modalBody, footer: modalFooter }) +
+        UI.drawer('stop-drawer', {});
+
+      document.querySelector('[data-open-create]').addEventListener('click', () => UI.openModal('create-route-modal'));
+      const startBtn = document.querySelector('[data-start]');
+      if (startBtn) startBtn.addEventListener('click', function () { LG.setRouteStatus(route.id, 'em_andamento'); UI.notify(t('routes.started'), 'success'); window.renderPage(); });
+      const completeBtn = document.querySelector('[data-complete]');
+      if (completeBtn) completeBtn.addEventListener('click', function () { LG.setRouteStatus(route.id, 'concluida'); UI.notify(t('routes.completed'), 'success'); window.renderPage(); });
+
+      const createBtn = document.querySelector('[data-create-route]');
+      createBtn.addEventListener('click', function () {
+        const modal = document.getElementById('create-route-modal');
+        const driverId = Number(modal.querySelector('[data-form-driver]').value);
+        const vehicleId = Number(modal.querySelector('[data-form-vehicle]').value);
+        const count = Math.max(1, Math.min(8, Number(modal.querySelector('[data-form-count]').value) || 1));
+        const ids = LG.get().shipments.slice(0, count).map((s) => s.id);
+        const created = LG.createRoute({ driverId: driverId, vehicleId: vehicleId, date: Data.TODAY, shipmentIds: ids });
+        selectedRouteId = created.id;
+        UI.closeModal('create-route-modal');
+        UI.notify(t('routes.created', { code: created.code }), 'success');
+        window.renderPage();
+      });
+    };
+
+    window.onRouteSelect = function (id) { selectedRouteId = id; window.renderPage(); };
+
+    // Clicking a stop (in list or map pin) opens the shipment drawer.
+    function openStopShipment(id) {
+      const t = UI.t;
+      const st = LG.get();
+      const s = st.shipments.find((x) => x.id === id);
+      if (!s) return;
+      const map = UI.mapPanel({
+        height: 200,
+        path: [s.origin.coord, s.destination.coord],
+        pins: [
+          { coord: s.origin.coord, kind: 'origin', color: 'gray', label: s.origin.city },
+          { coord: s.destination.coord, kind: 'destination', color: 'success', label: s.destination.city },
+        ],
+        current: s.currentCoord || null,
+      });
+      const field = (label, value) => '<div><p class="text-xs text-muted">' + label + '</p><p class="text-sm font-medium text-heading">' + value + '</p></div>';
+      const body =
+        '<div class="space-y-5"><div class="flex flex-wrap items-center gap-2">' + UI.statusPill(s.status) + UI.serviceBadge(s.service) + UI.etaBadge(s.eta, s.status) + '</div>' + map +
+        '<div class="grid grid-cols-2 gap-4">' + field(t('shipments.fields.recipient'), s.destination.name) + field(t('shipments.fields.address'), s.destination.address) + field(t('shipments.fields.weight'), UI.fmtWeight(s.weight)) + field(t('shipments.fields.freight'), UI.fmtCurrency(s.freight)) + '</div>' +
+        '<div><h4 class="mb-3 text-sm font-semibold text-heading">' + t('shipments.timeline') + '</h4>' + UI.trackingTimeline(s.events) + '</div></div>';
+      const drawer = document.getElementById('stop-drawer');
+      drawer.querySelector('[data-drawer-body]').innerHTML = body;
+      const header = drawer.querySelector('h2');
+      if (header) header.textContent = s.code;
+      UI.openDrawer('stop-drawer');
+    }
+    window.onStopShipment = openStopShipment;
+    window.onMapPin = openStopShipment;
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

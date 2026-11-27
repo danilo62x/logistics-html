@@ -1,0 +1,347 @@
+{
+  "brand": "TransLog",
+  "common": {
+    "search": "Search",
+    "noResults": "No results found",
+    "previous": "Previous",
+    "next": "Next",
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "viewAll": "View all",
+    "cancel": "Cancel",
+    "save": "Save",
+    "theme": "Theme"
+  },
+  "nav": {
+    "track": "Track",
+    "services": "Services",
+    "quote": "Get a quote",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Sign in",
+    "getQuote": "Request a quote",
+    "dashboard": "Dashboard"
+  },
+  "appNav": {
+    "main": "Main",
+    "operation": "Operation",
+    "system": "System",
+    "dashboard": "Dashboard",
+    "liveMap": "Live map",
+    "shipments": "Shipments",
+    "routes": "Routes",
+    "drivers": "Drivers & Fleet",
+    "settings": "Settings",
+    "collapse": "Collapse menu",
+    "logout": "Log out",
+    "searchPlaceholder": "Search code, driver...",
+    "notifications": "Notifications",
+    "proTitle": "Real-time operation",
+    "proDesc": "Track the fleet on the map",
+    "viewMap": "Open live map"
+  },
+  "notifications": {
+    "delivered": "Shipment {{name}} delivered",
+    "routeStarted": "Route {{name}} started",
+    "late": "Shipment {{name}} is late"
+  },
+  "service": {
+    "expresso": "Express",
+    "economico": "Economy",
+    "carga": "Freight"
+  },
+  "shipmentStatus": {
+    "criado": "Created",
+    "coletado": "Picked up",
+    "em_transito": "In transit",
+    "saiu_entrega": "Out for delivery",
+    "entregue": "Delivered",
+    "falha": "Delivery failed"
+  },
+  "routeStatus": {
+    "planejada": "Planned",
+    "em_andamento": "In progress",
+    "concluida": "Completed"
+  },
+  "driverStatus": {
+    "disponivel": "Available",
+    "em_rota": "On route",
+    "folga": "Off duty"
+  },
+  "vehicleStatus": {
+    "ativo": "Active",
+    "manutencao": "Maintenance",
+    "inativo": "Inactive"
+  },
+  "vehicleType": {
+    "van": "Van",
+    "truck": "Truck",
+    "moto": "Motorcycle",
+    "carreta": "Trailer"
+  },
+  "landing": {
+    "badge": "Smart logistics",
+    "heroTitle": "Fast, trackable, on-time deliveries",
+    "heroSubtitle": "Manage shipments, routes and fleet in a single platform. Track every delivery in real time, from the distribution center to the customer's door.",
+    "trackPlaceholder": "Enter your tracking code",
+    "trackCta": "Track",
+    "trackHint": "e.g. LG2026BR0001",
+    "servicesTitle": "Solutions for every delivery type",
+    "servicesSubtitle": "From express shipping to heavy freight, we have the right option.",
+    "serviceDesc": {
+      "expresso": "Same-day or 24h delivery with full priority and real-time tracking.",
+      "economico": "The most affordable option for non-urgent shipments, with a scheduled deadline.",
+      "carga": "Dedicated transport for heavy and bulky freight, insurance included."
+    },
+    "stats": {
+      "onTime": "On-time deliveries",
+      "deliveries": "Deliveries/year",
+      "cities": "Cities served",
+      "vehicles": "Fleet vehicles"
+    },
+    "ctaTitle": "Ready to ship?",
+    "ctaSubtitle": "Get a quote in seconds and find the best option for your shipment.",
+    "footer": {
+      "tagline": "Carrier and logistics platform for trackable deliveries across the country.",
+      "rights": "All rights reserved.",
+      "privacy": "Privacy",
+      "docs": "Documentation",
+      "help": "Help"
+    }
+  },
+  "track": {
+    "title": "Track shipment",
+    "subtitle": "Follow your delivery in real time using the tracking code.",
+    "placeholder": "Enter the tracking code (e.g. LG2026BR0001)",
+    "cta": "Track",
+    "code": "Tracking code",
+    "notFoundTitle": "Code not found",
+    "notFoundDesc": "Check the code and try again. Try, for example, LG2026BR0001."
+  },
+  "services": {
+    "title": "Our services",
+    "subtitle": "Choose the ideal option for your shipment.",
+    "features": {
+      "sameDay": "Same-day delivery",
+      "priority": "Priority handling",
+      "tracking": "Real-time tracking",
+      "lowCost": "Lowest cost per kg",
+      "scheduled": "Scheduled deadline",
+      "heavy": "Heavy and bulky freight",
+      "dedicated": "Dedicated vehicle",
+      "insurance": "Insurance included"
+    }
+  },
+  "quote": {
+    "title": "Request a quote",
+    "subtitle": "Calculate a freight estimate in seconds.",
+    "origin": "Origin",
+    "destination": "Destination",
+    "weight": "Weight (kg)",
+    "service": "Service",
+    "cta": "Calculate estimate",
+    "estimateLabel": "Estimated freight",
+    "deliveryDays": "Delivery in up to {{count}} business day(s)",
+    "disclaimer": "Estimated values for demonstration purposes.",
+    "empty": "Fill in the details to see the freight estimate."
+  },
+  "about": {
+    "title": "About TransLog",
+    "lead": "For over a decade connecting businesses and people with reliable, fast and trackable deliveries nationwide.",
+    "stats": {
+      "founded": "Founded in",
+      "fleet": "Vehicles",
+      "cities": "Cities",
+      "team": "Employees"
+    },
+    "values": {
+      "reliability": { "title": "Reliability", "desc": "98.4% of deliveries completed on the agreed deadline." },
+      "speed": { "title": "Speed", "desc": "Express options with same-day delivery." },
+      "coverage": { "title": "Coverage", "desc": "Over 1,200 cities served across all regions." },
+      "tech": { "title": "Technology", "desc": "Real-time tracking and smart route planning." }
+    }
+  },
+  "contact": {
+    "title": "Contact us",
+    "subtitle": "Our team is ready to help with your operation.",
+    "sent": "Message sent successfully!",
+    "channels": {
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address"
+    },
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "message": "Message",
+      "submit": "Send message"
+    }
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Access your carrier's operations dashboard.",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Start managing your deliveries today.",
+    "email": "Email",
+    "password": "Password",
+    "name": "Full name",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "loginCta": "Sign in",
+    "registerCta": "Create account",
+    "loggingIn": "Signing in...",
+    "registering": "Creating account...",
+    "loginError": "Enter a valid email and password.",
+    "loginSuccess": "Signed in successfully!",
+    "registerSuccess": "Account created successfully!",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "demoTitle": "Demo account",
+    "demoHint": "Any email and password work in this demo."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hi, {{name}} — here's today's operations summary.",
+    "kpis": {
+      "deliveriesToday": "Deliveries today",
+      "inRoute": "In route",
+      "late": "Late",
+      "onTime": "On-time SLA"
+    },
+    "deliveryTrend": "Deliveries over time",
+    "byStatus": "Shipments by status",
+    "byRegion": "Volume by region",
+    "shipments": "Shipments",
+    "recentDeliveries": "Recent deliveries",
+    "activeRoutes": "Active routes",
+    "legend": {
+      "delivered": "Delivered",
+      "dispatched": "Dispatched"
+    }
+  },
+  "shipments": {
+    "title": "Shipments",
+    "subtitle": "Track and update the status of every shipment.",
+    "searchPlaceholder": "Search by code, destination or customer...",
+    "etaLabel": "ETA",
+    "late": "Late",
+    "timeline": "Event history",
+    "advanceTo": "Advance to: {{status}}",
+    "statusUpdated": "Status updated to {{status}}",
+    "emptyTitle": "No shipments found",
+    "emptyDesc": "Adjust the filters to see more results.",
+    "filters": {
+      "allStatuses": "All statuses",
+      "allServices": "All services",
+      "allRegions": "All regions",
+      "allPeriods": "All time",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "last90": "Last 90 days",
+      "clear": "Clear"
+    },
+    "columns": {
+      "code": "Code",
+      "route": "Route",
+      "service": "Service",
+      "weight": "Weight",
+      "status": "Status",
+      "eta": "ETA",
+      "destination": "Destination"
+    },
+    "fields": {
+      "origin": "Origin",
+      "destination": "Destination",
+      "recipient": "Recipient",
+      "address": "Address",
+      "weight": "Weight",
+      "volumes": "Volumes",
+      "freight": "Freight",
+      "created": "Created on"
+    }
+  },
+  "routes": {
+    "title": "Routes",
+    "subtitle": "Plan and track the fleet's delivery routes.",
+    "create": "New route",
+    "createDesc": "Select a driver, vehicle and number of stops.",
+    "created": "Route {{code}} created successfully!",
+    "started": "Route started.",
+    "completed": "Route completed.",
+    "start": "Start route",
+    "complete": "Complete route",
+    "progress": "Progress",
+    "stops": "stops",
+    "stopsTitle": "Route stops",
+    "noStops": "No stops on this route.",
+    "selectPrompt": "Select a route to see details.",
+    "stopsCount": "{{count}} stops",
+    "driver": "Driver",
+    "vehicle": "Vehicle",
+    "stopsField": "Number of stops"
+  },
+  "liveMap": {
+    "title": "Live map",
+    "subtitle": "Real-time position of vehicles and shipments on route.",
+    "allStatuses": "All statuses",
+    "activeList": "Active deliveries",
+    "vehiclesShown": "{{count}} vehicle(s) moving",
+    "details": "View details",
+    "empty": "No vehicles moving at the moment."
+  },
+  "drivers": {
+    "title": "Drivers & Fleet",
+    "subtitle": "Manage the delivery team and the vehicle fleet.",
+    "tabDrivers": "Drivers",
+    "tabFleet": "Fleet",
+    "deliveries": "{{count}} deliveries"
+  },
+  "vehicles": {
+    "columns": {
+      "plate": "Vehicle",
+      "type": "Type",
+      "capacity": "Capacity",
+      "km": "Odometer",
+      "fuel": "Fuel",
+      "status": "Status"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage profile, operation zones and notifications.",
+    "save": "Save changes",
+    "saved": "Settings saved!",
+    "tabs": {
+      "profile": "Profile",
+      "operation": "Operation",
+      "notifications": "Notifications"
+    },
+    "profile": {
+      "name": "Name",
+      "email": "Email",
+      "company": "Company"
+    },
+    "operation": {
+      "zonesTitle": "Service zones",
+      "zonesDesc": "Enable the regions where your operation delivers."
+    },
+    "notifications": {
+      "delivered": { "title": "Delivery completed", "desc": "Notify when a shipment is delivered." },
+      "late": { "title": "Delays", "desc": "Alert about shipments past their deadline." },
+      "routeStart": { "title": "Route start", "desc": "Notify when a route is started." },
+      "maintenance": { "title": "Fleet maintenance", "desc": "Remind about vehicle inspections and maintenance." }
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The address you're looking for doesn't exist or has been moved.",
+    "home": "Go home",
+    "dashboard": "Go to dashboard"
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "desc": "We use cookies to improve your experience.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  }
+}

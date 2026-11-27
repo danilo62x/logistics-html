@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Logística — Frota &amp; Entregas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/lg.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const PAGE_SIZE = 10;
+    let page = 1;
+    const NEXT_STATUS = { criado: 'coletado', coletado: 'em_transito', em_transito: 'saiu_entrega', saiu_entrega: 'entregue' };
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const st = LG.get();
+      const filtered = Query.filterShipments(st.shipments, st.filters);
+      const pages = Query.pageCount(filtered.length, PAGE_SIZE);
+      if (page > pages) page = pages;
+      const view = Query.paginate(filtered, page, PAGE_SIZE);
+
+      let tableHtml;
+      if (filtered.length === 0) {
+        tableHtml = UI.emptyState({ icon: 'package', title: t('shipments.emptyTitle'), description: t('shipments.emptyDesc') });
+      } else {
+        const rows = view.map((s) =>
+          '<tr data-open-shipment="' + s.id + '" class="cursor-pointer border-b border-themed last:border-0 hover:bg-gray-50 dark:hover:bg-white/5">' +
+          '<td class="px-5 py-3 font-medium text-brand-600 dark:text-brand-400">' + s.code + '</td>' +
+          '<td class="px-5 py-3 text-body"><span class="flex items-center gap-1.5">' + s.origin.city.split(',')[0] + icon('arrow-right', { size: 12, className: 'text-muted' }) + s.destination.city.split(',')[0] + '</span></td>' +
+          '<td class="px-5 py-3">' + UI.serviceBadge(s.service) + '</td>' +
+          '<td class="px-5 py-3 text-body">' + UI.fmtWeight(s.weight) + '</td>' +
+          '<td class="px-5 py-3">' + UI.statusPill(s.status) + '</td>' +
+          '<td class="px-5 py-3">' + UI.etaBadge(s.eta, s.status) + '</td>' +
+          '<td class="px-5 py-3 text-right">' + icon('chevron-right', { size: 16, className: 'text-muted' }) + '</td></tr>'
+        ).join('');
+        tableHtml =
+          '<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b border-themed text-muted">' +
+          '<th class="px-5 py-3 font-medium">' + t('shipments.columns.code') + '</th><th class="px-5 py-3 font-medium">' + t('shipments.columns.route') + '</th><th class="px-5 py-3 font-medium">' + t('shipments.columns.service') + '</th><th class="px-5 py-3 font-medium">' + t('shipments.columns.weight') + '</th><th class="px-5 py-3 font-medium">' + t('shipments.columns.status') + '</th><th class="px-5 py-3 font-medium">' + t('shipments.columns.eta') + '</th><th class="px-5 py-3"></th>' +
+          '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          UI.pagination(page, pages);
+      }
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('shipments.title'),
+          subtitle: t('shipments.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('shipments.title') }],
+        }) +
+        '<div class="space-y-5">' + UI.filterBar(st.filters) +
+        '<div class="surface-card overflow-hidden rounded-2xl border">' + tableHtml + '</div></div>' +
+        UI.drawer('shipment-drawer', {});
+
+      // Pagination buttons (re-use data-table-prev/next is table-scoped; handle locally).
+      document.querySelectorAll('[data-table-prev], [data-table-next]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          page += btn.hasAttribute('data-table-next') ? 1 : -1;
+          window.renderPage();
+        });
+      });
+      document.querySelectorAll('[data-open-shipment]').forEach((row) => {
+        row.addEventListener('click', () => openShipment(Number(row.getAttribute('data-open-shipment'))));
+      });
+    };
+
+    // Live filter inputs re-render the page (handled by layout onFilterChange).
+    window.onFilterChange = function () { page = 1; window.renderPage(); };
+
+    function openShipment(id) {
+      const t = UI.t, icon = UI.icon;
+      const st = LG.get();
+      const s = st.shipments.find((x) => x.id === id);
+      if (!s) return;
+      const map = UI.mapPanel({
+        height: 200,
+        path: [s.origin.coord, s.destination.coord],
+        pins: [
+          { coord: s.origin.coord, kind: 'origin', color: 'gray', label: s.origin.city },
+          { coord: s.destination.coord, kind: 'destination', color: 'success', label: s.destination.city },
+        ],
+        current: s.currentCoord || null,
+      });
+      const field = (label, value) => '<div><p class="text-xs text-muted">' + label + '</p><p class="text-sm font-medium text-heading">' + value + '</p></div>';
+      const next = NEXT_STATUS[s.status];
+      const advanceBtn = next
+        ? '<button type="button" data-advance class="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-sm font-medium text-white transition hover:bg-brand-600 focus-ring">' + icon('check-circle', { size: 16 }) + t('shipments.advanceTo', { status: t('shipmentStatus.' + next) }) + '</button>'
+        : '';
+
+      const body =
+        '<div class="space-y-5"><div class="flex flex-wrap items-center gap-2">' + UI.statusPill(s.status) + UI.serviceBadge(s.service) + UI.etaBadge(s.eta, s.status) + '</div>' +
+        map +
+        '<div class="grid grid-cols-2 gap-4">' +
+        field(t('shipments.fields.origin'), s.origin.city) + field(t('shipments.fields.destination'), s.destination.city) +
+        field(t('shipments.fields.recipient'), s.destination.name) + field(t('shipments.fields.address'), s.destination.address) +
+        field(t('shipments.fields.weight'), UI.fmtWeight(s.weight)) + field(t('shipments.fields.volumes'), String(s.volumes)) +
+        field(t('shipments.fields.freight'), UI.fmtCurrency(s.freight)) + field(t('shipments.fields.created'), UI.fmtDate(s.createdAt)) +
+        '</div>' + advanceBtn +
+        '<div><h4 class="mb-3 text-sm font-semibold text-heading">' + t('shipments.timeline') + '</h4>' + UI.trackingTimeline(s.events) + '</div></div>';
+
+      const drawer = document.getElementById('shipment-drawer');
+      drawer.querySelector('[data-drawer-body]').innerHTML = body;
+      drawer.querySelector('.surface-card h2, [data-drawer] h2');
+      // set title
+      const header = drawer.querySelector('h2');
+      if (header) header.textContent = s.code;
+      UI.openDrawer('shipment-drawer');
+
+      const adv = drawer.querySelector('[data-advance]');
+      if (adv) adv.addEventListener('click', function () {
+        LG.setShipmentStatus(s.id, next);
+        UI.notify(t('shipments.statusUpdated', { status: t('shipmentStatus.' + next) }), 'success');
+        UI.closeDrawer('shipment-drawer');
+        window.renderPage();
+      });
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

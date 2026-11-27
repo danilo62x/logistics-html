@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Logística — Frota &amp; Entregas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/lg.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+    const STATUS_KEYS = ['criado', 'coletado', 'em_transito', 'saiu_entrega', 'entregue', 'falha'];
+    const STATUS_COLORS = ['#667085', '#9cb9ff', '#465fff', '#f79009', '#12b76a', '#f04438'];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const st = LG.get();
+      const user = Auth.getUser();
+      const m = Query.computeMetrics(st.shipments);
+      const statusCounts = Query.byStatus(st.shipments);
+      const regions = Query.byRegion(st.shipments);
+      const active = Query.activeRoutes(st.routes);
+      const recent = [...st.shipments]
+        .filter((s) => s.status === 'entregue' || s.status === 'saiu_entrega' || s.status === 'em_transito')
+        .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
+        .slice(0, 6);
+
+      const kpis =
+        UI.kpiCard({ title: t('dashboard.kpis.deliveriesToday'), value: m.deliveriesToday, icon: 'package', accent: 'brand', trend: 'up', trendValue: '8%' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.inRoute'), value: m.inRoute, icon: 'truck', accent: 'info' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.late'), value: m.late, icon: 'alert-triangle', accent: m.late > 0 ? 'error' : 'success' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.onTime'), value: m.onTimeRate + '%', icon: 'check-circle', accent: 'success', trend: 'up', trendValue: '2%' });
+
+      const recentRows = recent.map((s) =>
+        '<tr class="border-b border-themed last:border-0"><td class="py-3 pr-4 font-medium text-brand-600 dark:text-brand-400">' + s.code + '</td><td class="py-3 pr-4 text-body">' + s.destination.city + '</td><td class="py-3 pr-4">' + UI.statusPill(s.status) + '</td><td class="py-3">' + UI.etaBadge(s.eta, s.status) + '</td></tr>'
+      ).join('');
+
+      const routeCards = active.map((r) => {
+        const done = r.stops.filter((s) => s.done).length;
+        return '<a href="app-rotas.html" class="rounded-xl border border-themed p-4 transition hover:border-brand-300"><div class="flex items-center justify-between"><span class="font-semibold text-heading">' + r.code + '</span>' + UI.routeStatusPill(r.status) + '</div>' +
+          '<p class="mt-2 flex items-center gap-1.5 text-sm text-body">' + icon('wheel', { size: 14 }) + ' ' + Query.driverName(st.drivers, r.driverId) + '</p>' +
+          '<p class="mt-1 flex items-center gap-1.5 text-xs text-muted">' + icon('truck', { size: 13 }) + ' ' + Query.vehiclePlate(st.vehicles, r.vehicleId) + ' · ' + done + '/' + r.stops.length + ' ' + t('routes.stops') + '</p></a>';
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('dashboard.title'), subtitle: t('dashboard.welcome', { name: (user && user.name) || '' }) }) +
+        '<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">' + kpis + '</div>' +
+        '<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">' +
+        '<div class="surface-card rounded-2xl border p-5 xl:col-span-2"><h3 class="text-base font-semibold text-heading">' + t('dashboard.deliveryTrend') + '</h3><div class="mt-4" id="chart-delivery"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-5"><h3 class="text-base font-semibold text-heading">' + t('dashboard.byStatus') + '</h3><div class="mt-4" id="chart-status"></div></div>' +
+        '</div>' +
+        '<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">' +
+        '<div class="surface-card rounded-2xl border p-5"><h3 class="text-base font-semibold text-heading">' + t('dashboard.byRegion') + '</h3><div class="mt-4" id="chart-region"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-5 xl:col-span-2"><div class="flex items-center justify-between"><h3 class="text-base font-semibold text-heading">' + t('dashboard.recentDeliveries') + '</h3><a href="app-pedidos.html" class="text-sm font-medium text-brand-600 hover:text-brand-700">' + t('common.viewAll') + '</a></div>' +
+        '<div class="mt-4 overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b border-themed text-muted"><th class="pb-2 pr-4 font-medium">' + t('shipments.columns.code') + '</th><th class="pb-2 pr-4 font-medium">' + t('shipments.columns.destination') + '</th><th class="pb-2 pr-4 font-medium">' + t('shipments.columns.status') + '</th><th class="pb-2 font-medium">' + t('shipments.columns.eta') + '</th></tr></thead><tbody>' + recentRows + '</tbody></table></div></div>' +
+        '</div>' +
+        '<div class="mt-5 surface-card rounded-2xl border p-5"><div class="flex items-center justify-between"><h3 class="text-base font-semibold text-heading">' + t('dashboard.activeRoutes') + '</h3><a href="app-rotas.html" class="text-sm font-medium text-brand-600 hover:text-brand-700">' + t('common.viewAll') + '</a></div>' +
+        '<div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">' + routeCards + '</div></div>';
+
+      renderCharts();
+    };
+
+    function renderCharts() {
+      if (typeof ApexCharts === 'undefined') return;
+      charts.forEach((c) => c.destroy());
+      charts = [];
+      const t = UI.t;
+      const st = LG.get();
+      const dark = UIState.get().darkMode;
+      const baseText = dark ? '#98a2b3' : '#667085';
+      const grid = dark ? '#1f2937' : '#e4e7ec';
+      const common = {
+        chart: { fontFamily: 'Outfit, sans-serif', toolbar: { show: false }, foreColor: baseText },
+        grid: { borderColor: grid, strokeDashArray: 3 },
+        dataLabels: { enabled: false },
+        tooltip: { theme: dark ? 'dark' : 'light' },
+      };
+      const D = Data.DELIVERY_SERIES;
+      const statusCounts = Query.byStatus(st.shipments);
+      const regions = Query.byRegion(st.shipments);
+
+      const delEl = document.getElementById('chart-delivery');
+      if (delEl) {
+        const c = new ApexCharts(delEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'area', height: 300 }),
+          series: [
+            { name: t('dashboard.legend.delivered'), data: D.delivered },
+            { name: t('dashboard.legend.dispatched'), data: D.dispatched },
+          ],
+          xaxis: { categories: D.categories },
+          stroke: { curve: 'smooth', width: 2 },
+          fill: { type: 'gradient', gradient: { opacityFrom: 0.4, opacityTo: 0.05 } },
+          legend: { show: true, position: 'top' },
+          colors: ['#12b76a', '#465fff'],
+        }));
+        c.render();
+        charts.push(c);
+      }
+
+      const stEl = document.getElementById('chart-status');
+      if (stEl) {
+        const c = new ApexCharts(stEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'donut', height: 300 }),
+          series: STATUS_KEYS.map((s) => statusCounts[s]),
+          labels: STATUS_KEYS.map((s) => t('shipmentStatus.' + s)),
+          colors: STATUS_COLORS,
+          legend: { position: 'bottom' },
+          plotOptions: { pie: { donut: { size: '68%' } } },
+          stroke: { width: 0 },
+        }));
+        c.render();
+        charts.push(c);
+      }
+
+      const rgEl = document.getElementById('chart-region');
+      if (rgEl) {
+        const c = new ApexCharts(rgEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'bar', height: 300 }),
+          series: [{ name: t('dashboard.shipments'), data: regions.map((r) => r.count) }],
+          xaxis: { categories: regions.map((r) => r.region) },
+          plotOptions: { bar: { horizontal: true, borderRadius: 4, distributed: true, barHeight: '60%' } },
+          colors: ['#465fff', '#0ba5ec', '#12b76a', '#f79009', '#7592ff'],
+          legend: { show: false },
+          dataLabels: { enabled: true },
+        }));
+        c.render();
+        charts.push(c);
+      }
+    }
+
+    window.onThemeChange = renderCharts;
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

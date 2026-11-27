@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Logística — Frota &amp; Entregas</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/lg.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let tabIndex = 0;
+    let TABS = [];
+
+    function driversTab() {
+      const st = LG.get();
+      return '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">' + st.drivers.map((d) => UI.driverCard(d)).join('') + '</div>';
+    }
+    function fleetTab() {
+      const t = UI.t;
+      const st = LG.get();
+      const rows = st.vehicles.map((v) => UI.vehicleRow(v)).join('');
+      return '<div class="surface-card overflow-hidden rounded-2xl border"><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b border-themed text-muted">' +
+        '<th class="px-5 py-3 font-medium">' + t('vehicles.columns.plate') + '</th><th class="px-5 py-3 font-medium">' + t('vehicles.columns.type') + '</th><th class="px-5 py-3 font-medium">' + t('vehicles.columns.capacity') + '</th><th class="px-5 py-3 font-medium">' + t('vehicles.columns.km') + '</th><th class="px-5 py-3 font-medium">' + t('vehicles.columns.fuel') + '</th><th class="px-5 py-3 font-medium">' + t('vehicles.columns.status') + '</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      TABS = [
+        { label: t('drivers.tabDrivers'), icon: 'wheel', content: driversTab() },
+        { label: t('drivers.tabFleet'), icon: 'truck', content: fleetTab() },
+      ];
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('drivers.title'),
+          subtitle: t('drivers.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('drivers.title') }],
+        }) +
+        UI.tabs(TABS, tabIndex);
+    };
+
+    window.onTabChange = function (idx, wrap) {
+      tabIndex = idx;
+      const heads = wrap.querySelectorAll('[data-tab]');
+      heads.forEach((h, i) => {
+        const active = i === idx;
+        h.className = '-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition ' +
+          (active ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent text-muted hover:border-gray-300 hover:text-body dark:hover:border-gray-700');
+      });
+      wrap.querySelector('[data-tab-panel]').innerHTML = TABS[idx].content;
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
